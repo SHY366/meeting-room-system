@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block main %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- 公告区域 -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 rounded-lg shadow-sm relative">
+    <h2 class="text-lg font-bold text-blue-800">📢 系统公告 & 反馈处理</h2>
+    <div class="mt-2 space-y-1 text-gray-700">
+        {% if processed_feedbacks %}
+            {% for fb in processed_feedbacks %}
+                <p>✅ 已处理：{{ fb.content | truncate(30) }}</p>
+            {% endfor %}
+        {% else %}
+            <p>暂无最新处理通知</p>
+        {% endif %}
+    </div>
+</div>
+
+    <!-- 会议室列表 -->
+    <h2 class="text-2xl font-bold mb-6">会议室</h2>
+    <!-- 会议室卡片列表 -->
+    <div class="space-y-6">
+        {% for room in rooms %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden border hover:shadow-lg transition-shadow">
+            <div class="p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ room.room_name }}</h3>
+                <p class="text-gray-600 mb-2">
+                    <span class="font-medium">容纳人数：</span>{{ room.capacity }}人
+                </p>
+                <p class="text-gray-600 mb-2">
+                    <span class="font-medium">位置：</span>{{ room.location }}
+                </p>
+                <p class="text-gray-600 mb-2">
+                    <span class="font-medium">设备：</span>{{ room.equipment or '无' }}
+                </p>
+                <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ room.content or '暂无描述' }}</p>
+                <a href="{{ url_for('detail', meeting_room_id=room.id) }}" class="text-blue-600 hover:underline inline-block">
+                    查看详情 →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+<!-- 分页 -->
+<div class="mt-10 flex justify-center">
+    <nav class="flex items-center space-x-2">
+        <!-- 上一页 -->
+        <button
+                class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-medium hover:bg-gray-300 transition-colors {% if not pagination.has_prev %}opacity-50 cursor-not-allowed{% endif %}"
+                {% if pagination.has_prev %}onclick="window.location.href='/?page={{ pagination.prev_num }}'" {% endif
+                %}>
+            上一页
+        </button>
+
+        <!-- 页码 -->
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+        {% if pagination.page == page_num %}
+        <button class="px-4 py-2 rounded-lg bg-green-500 text-white font-medium hover:bg-green-600 transition-colors">
+            {{ page_num }}
+        </button>
+        {% else %}
+        <button class="px-4 py-2 rounded-lg bg-white text-gray-700 font-medium hover:bg-gray-100 transition-colors"
+                onclick="window.location.href='/?page={{ page_num }}'">
+            {{ page_num }}
+        </button>
+        {% endif %}
+        {% else %}
+        <span class="px-2">…</span>
+        {% endif %}
+        {% endfor %}
+
+        <!-- 下一页 -->
+        <button
+                class="px-4 py-2 rounded-lg bg-white text-gray-700 font-medium hover:bg-gray-100 transition-colors {% if not pagination.has_next %}opacity-50 cursor-not-allowed{% endif %}"
+                {% if pagination.has_next %}onclick="window.location.href='/?page={{ pagination.next_num }}'" {% endif
+                %}>
+            下一页
+        </button>
+    </nav>
+</div>
+{%endblock%}

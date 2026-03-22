@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}会议室详情{% endblock %}
+
+{% block head %}
+<style>
+    body {
+        font-family: 'Noto Sans SC', sans-serif;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">{{ room.name }}</h1>
+
+    <div class="bg-gray-50 p-6 rounded-lg mb-6">
+        <h1 class="text-2xl font-bold mb-4">{{ room.room_name }}</h1>
+        <p><strong>容纳人数：</strong>{{ room.capacity }} 人</p>
+        <p><strong>位置：</strong>{{ room.location }}</p>
+        <p><strong>楼层：</strong>{{ room.floor }}</p>
+        <p><strong>设备支持：</strong>{{ room.equipment }}</p>
+        <p><strong>开放时间：</strong>{{ room.opening_time }}</p>
+        <p><strong>结束时间：</strong>{{ room.closing_time }}</p>
+    </div>
+
+    <!-- ======= 查询当日占用时间段 ======= -->
+    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h3 class="text-lg font-semibold mb-4">查看当日占用情况</h3>
+        <div class="flex items-center gap-4">
+            <input type="date" id="query_date"
+                   class="p-2 border border-gray-300 rounded-md"
+                   min="{{ date.today().strftime('%Y-%m-%d') }}">
+            <button id="check_occupied_btn"
+                    class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+                查询当日占用时间段
+            </button>
+        </div>
+    </div>
+
+
+    {% if g.user %}
+    <a href="{{ url_for('book_room', room_id=room.id) }}"
+       class="inline-block bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors">
+        立即预订
+    </a>
+    {% else %}
+    <a href="{{ url_for('login', next=url_for('book_room', room_id=room.id)) }}"
+       class="inline-block bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors">
+        登录后预订
+    </a>
+    {% endif %}
+</div>
+
+<!-- ======= 查询占用并弹窗显示时间段 ======= -->
+<script>
+    function bindCheckOccupiedEvent() {
+    $("#check_occupied_btn").off('click').on('click', function() {
+        let $btn = $(this);
+        let $dateInput = $('#query_date');
+        const roomId = {{ room.id }};
+        const roomName = "{{ room.room_name }}"; // 加引号避免语法报错
+        const queryDate = $dateInput.val().trim();
+
+        if (!queryDate) {
+            alert('请先选择要查询的日期！');
+            return;
+        }
+
+        // 禁用按钮防重复点击
+        $btn.prop('disabled', true).text('查询中...');
+
+        // 异步请求后端接口
+        $.get({
+            url: '/meeting_room/reservation',
+            data: {
+                room_id: roomId,
+                date: queryDate
+            },
+            dataType: 'json',
+            success: function (result) {
+                // 恢复按钮状态
+                $btn.prop('disabled', false).text('查询占用情况');
+
+                let alertMsg = `📅 ${queryDate} 【${roomName}】占用情况：\n\n`;
+                if (result.occupied_times && result.occupied_times.length === 0) {
+                    alertMsg += '✅ 当日暂无任何时间段被占用，可放心预约🎊😘！';
+                } else if (result.occupied_times) {
+                    result.occupied_times.forEach((item, index) => {
+                        alertMsg += `${index+1}. ⏰ ${item.start_time} - ${item.end_time}（状态：${item.status}）\n`;
+                    });
+                    alertMsg += `\n⚠️ 以上时间段已被占用，请选择其他时段！`;
+                } else {
+                    alertMsg += '⚠️ 暂无查询结果，请确认日期是否正确～';
+                }
+                alert(alertMsg);
+            },
+            error: function (xhr, status, error) {
+                // 错误处理：恢复按钮 + 友好提示
+                $btn.prop('disabled', false).text('查询占用情况');
+                alert(`❌ 查询失败：${error || error.message || '网络异常，稍后重试～'}`);
+            }
+        });
+    });
+}
+
+// 页面加载完成后自动绑定事件
+$(function() {
+    bindCheckOccupiedEvent();
+});
+</script>
+{% endblock %}

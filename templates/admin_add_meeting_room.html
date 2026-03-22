@@ -1,0 +1,84 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}添加会议室{% endblock %}
+
+{% block main %}
+<div class="w-full">
+    <h2 class="text-2xl font-bold mb-6">添加新会议室</h2>
+
+    <form action="{{ url_for('add_meeting_room') }}" method="POST" class="bg-white p-6 rounded shadow">
+        <div class="mb-4">
+            <label for="room_name" class="block text-gray-700 font-medium mb-2">会议室名称</label>
+            <input type="text" id="room_name" name="room_name"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+        </div>
+
+        <div class="mb-4">
+            <label for="capacity" class="block text-gray-700 font-medium mb-2">容量</label>
+            <input type="number" id="capacity" name="capacity"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" min="1"
+                   required>
+        </div>
+
+        <div class="mb-4">
+            <label for="location" class="block text-gray-700 font-medium mb-2">位置</label>
+            <input type="text" id="location" name="location"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+        </div>
+
+        <div class="mb-4">
+            <label for="floor" class="block text-gray-700 font-medium mb-2">楼层</label>
+            <select id="floor" name="floor"
+                    class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required>
+                <option value="一楼" {% if floor=='一楼' %} selected {% endif %}>一楼</option>
+                <option value="二楼" {% if floor=='二楼' %} selected {% endif %}>二楼</option>
+                <option value="三楼" {% if floor=='三楼' %} selected {% endif %}>三楼</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label for="content" class="block text-gray-700 font-medium mb-2">会议室描述</label>
+            <textarea id="content" name="content"
+                      class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      rows="3" placeholder="如：配备投影仪、白板" required>
+                {{ content or '' }}
+            </textarea>
+        </div>
+
+        <div class="mb-4">
+            <label for="equipment" class="block text-gray-700 font-medium mb-2">设备</label>
+            <input type="text" id="equipment" name="equipment"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+                <label for="opening_time" class="block text-gray-700 font-medium mb-2">开放时间</label>
+                <input type="time" id="opening_time" name="opening_time"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       value="09:00" required>
+            </div>
+            <div>
+                <label for="closing_time" class="block text-gray-700 font-medium mb-2">关闭时间</label>
+                <input type="time" id="closing_time" name="closing_time"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       value="18:00" required>
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+
+            <a href="{{ url_for('manage_meeting_rooms') }}"
+               class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2 transition-colors duration-200">
+                取消
+            </a>
+
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors duration-200">
+                添加会议室
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

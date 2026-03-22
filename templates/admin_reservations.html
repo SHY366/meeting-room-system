@@ -1,0 +1,74 @@
+{% extends "admin_base.html" %}
+
+{% block title %}预订记录{% endblock %}
+
+{% block main %}
+<div class="p-6">
+    <h1 class="text-2xl font-bold mb-4">预订记录</h1>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full bg-white border">
+            <thead class="bg-gray-100">
+            <tr>
+                <th class="py-2 px-4 border">用户ID</th>
+                <th class="py-2 px-4 border">用户</th>
+                <th class="py-2 px-4 border">会议室</th>
+                <th class="py-2 px-4 border">时间</th>
+                <th class="py-2 px-4 border">用途</th>
+                <th class="py-2 px-4 border">状态</th>
+                <th class="py-2 px-4 border">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for res in all_reservations %}
+            <tr class="border-b hover:bg-gray-50">
+                <!-- 用户ID -->
+                <td class="py-2 px-4 border">{{ res.user_id }}</td>
+
+                <!-- 用户 -->
+                <td class="py-2 px-4 border">{{ res.user.username }}</td>
+
+                <!-- 会议室名称 -->
+                <td class="py-2 px-4 border">{{ res.room.room_name }}</td>
+
+                <!-- 时间 -->
+                <td class="py-2 px-4 border">
+                    {{ res.start_time.strftime('%Y-%m-%d %H:%M') }} - {{ res.end_time.strftime('%H:%M') }}
+                </td>
+
+                <!-- 用途 -->
+                <td class="py-2 px-4 border">{{ res.purpose }}</td>
+
+                <!-- 状态标签 -->
+                <td class="py-2 px-4 border">
+                    {% if res.status == 'PENDING' %}
+                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">PENDING</span>
+                    {% elif res.status == 'BOOKED' %}
+                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded">BOOKED</span>
+                    {% elif res.status == 'REJECTED' %}
+                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded">REJECTED</span>
+                    {% else %}
+                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded">CANCELLED</span>
+                    {% endif %}
+                </td>
+
+                <!-- 操作按钮 -->
+                <td class="py-2 px-4 border">
+                    {% if res.status == 'PENDING' %}
+                    <form method="POST" action="{{ url_for('approve_reservation', id=res.id) }}" class="inline-block">
+                        <button type="submit" class="text-green-600 hover:underline">批准</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('reject_reservation', id=res.id) }}" class="inline-block ml-2">
+                        <button type="submit" class="text-red-600 hover:underline">拒绝</button>
+                    </form>
+                    {% else %}
+                    <span class="text-gray-500">已处理</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

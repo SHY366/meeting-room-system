@@ -1,0 +1,50 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}会议室管理{% endblock %}
+
+{% block main %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">会议室列表</h2>
+    <a href="{{ url_for('add_meeting_room') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded flex items-center">
+        <i class="fas fa-plus mr-2"></i> 添加会议室
+    </a>
+</div>
+
+<table class="min-w-full bg-white rounded shadow">
+    <thead>
+        <tr class="bg-gray-100">
+                <th class="py-3 px-4 text-left">会议室名称</th>
+                <th class="py-3 px-4 text-left">容量</th>
+                <th class="py-3 px-4 text-left">位置</th>
+                <th class="py-3 px-4 text-left">楼层</th>
+                <th class="py-3 px-4 text-left">会议室描述</th>
+                <th class="py-3 px-4 text-left">设备</th>
+                <th class="py-3 px-4 text-left">开放时间</th>
+                <th class="py-3 px-4 text-left">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for room in meeting_rooms %}
+        <tr class="border-b hover:bg-gray-50">
+            <td class="py-3 px-4">{{ room.room_name }}</td>
+            <td class="py-3 px-4">{{ room.capacity }}</td>
+            <td class="py-3 px-4">{{ room.location }}</td>
+            <td class="py-3 px-4">{{ room.floor }}</td>
+            <td class="py-3 px-4">{{ room.content or '无' }}</td>
+            <td class="py-3 px-4">{{ room.equipment or '无' }}</td>
+            <td class="py-3 px-4">{{ room.opening_time }} - {{ room.closing_time }}</td>
+            <td class="py-3 px-4">
+                <a href="{{ url_for('edit_meeting_room', room_id=room.id) }}" class="text-blue-600 hover:text-blue-800 mr-2">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form action="{{ url_for('delete_meeting_room', room_id=room.id) }}" method="POST" class="inline">
+                    <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('确定要删除此会议室吗？')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

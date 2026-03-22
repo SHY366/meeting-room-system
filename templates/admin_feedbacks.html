@@ -1,0 +1,44 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}用户反馈管理{% endblock %}
+
+{% block main %}
+<div class="overflow-x-auto">
+    <h2 class="text-2xl font-bold mb-6">用户反馈列表</h2>
+
+    <table class="min-w-full bg-white rounded shadow">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="py-3 px-4 text-left">反馈ID</th>
+                <th class="py-3 px-4 text-left">用户</th>
+                <th class="py-3 px-4 text-left">类型</th>
+                <th class="py-3 px-4 text-left">状态</th>
+                <th class="py-3 px-4 text-left">时间</th>
+                <th class="py-3 px-4 text-left">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for feedback in feedbacks %}
+            <tr class="border-b hover:bg-gray-50">
+                <td class="py-3 px-4">{{ feedback.id }}</td>
+                <td class="py-3 px-4">{{ feedback.user.username }}</td>
+                <td class="py-3 px-4">{{ feedback.type }}</td>
+                <td class="py-3 px-4">
+                    {% if feedback.status == 'PENDING' %}
+                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">PENDING</span>
+                    {% elif feedback.status == 'PROCESSED' %}
+                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded">PROCESSED</span>
+                    {% endif %}
+                </td>
+                <td class="py-3 px-4">{{ feedback.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td class="py-3 px-4">
+                    <a href="{{ url_for('reply_to_feedback', feedback_id=feedback.id) }}" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-reply mr-1"></i> 回复
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

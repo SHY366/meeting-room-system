@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}意见反馈{% endblock %}
+
+{% block main %}
+<div class="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow">
+    <h2 class="text-2xl font-bold mb-6">告诉我们你的建议/意见</h2>
+    <form id="feedbackForm" class="space-y-4">
+        <div>
+            <label class="block mb-2 font-medium">反馈类型</label>
+            <select name="type" class="w-full p-2 border rounded" required>
+                <option value="ROOM">会议室问题</option>
+                <option value="SYSTEM">系统问题</option>
+                <option value="EQUIPMENT">设备问题</option>
+            </select>
+        </div>
+        <div>
+            <label class="block mb-2 font-medium">反馈内容</label>
+            <textarea name="content" class="w-full p-2 border rounded" rows="5" placeholder="请详细描述..."
+                      required></textarea>
+        </div>
+        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">提交反馈</button>
+        <div id="resultMsg" class="mt-4 p-2 rounded hidden"></div>
+    </form>
+
+    <script>
+        function bindFeedbackSubmitEvent() {
+            $("#feedbackForm").off('submit').on('submit', function(event) {
+                event.preventDefault();
+                let $form = $(this);
+                let $submitBtn = $form.find('button[type="submit"]');
+
+                // 禁用按钮，防止重复提交
+                $submitBtn.prop('disabled', true).text('提交中...');
+
+                // 构建提交数据
+                let formData = {
+                    type: $form.find('select[name="type"]').val(),
+                    content: $form.find('textarea[name="content"]').val()
+                };
+
+                // 异步提交
+                $.post({
+                    url: '/feedback',
+                    data: formData,
+                    success: function (resp) {
+                        $submitBtn.prop('disabled', false).text('提交反馈');
+
+                        // 用alert提示结果
+                        if (resp.result) {
+                            alert('✅ 反馈已提交🤗🤗');
+                            $form[0].reset(); // 清空表单
+                        } else {
+                            alert('❌ ' + (resp.message || '提交失败，请重试😥'));
+                        }
+                    },
+                    error: function () {
+                        $submitBtn.prop('disabled', false).text('提交反馈');//错误回调
+                        alert('❌ 网络错误，提交失败');
+                    }
+                });
+            });
+        }
+
+// 页面加载完成后执行事件绑定
+$(function() {
+    bindFeedbackSubmitEvent();
+});
+    </script>
+</div>
+{% endblock %}

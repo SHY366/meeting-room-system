@@ -1,0 +1,97 @@
+{%extends 'base.html'%}
+{%block title%}会议室预约{%endblock%}
+
+{% block head %}
+<style>
+    body {
+        font-family: 'Noto Sans SC', sans-serif;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6">会议室预约</h1>
+
+    <form method="GET" class="space-y-4">
+        <!-- 原有筛选项 -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700">日期</label>
+            <input type="date" name="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                   value="{{ request.args.get('date', '') }}" required>
+        </div>
+
+        <!-- 新增时间段筛选 -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">开始时间</label>
+                <input type="time" name="start_time" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                       value="{{ request.args.get('start_time', '') }}" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">结束时间</label>
+                <input type="time" name="end_time" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                       value="{{ request.args.get('end_time', '') }}" required>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">位置</label>
+            <input type="text" name="location" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                   placeholder="如：4A" value="{{ request.args.get('location', '') }}">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">参与人数</label>
+            <input type="number" name="participants" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                   placeholder="如：10" value="{{ request.args.get('participants', '') }}" min="1">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">设备关键词</label>
+            <input type="text" name="equipment" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                   placeholder="如：投影仪" value="{{ request.args.get('equipment', '') }}">
+        </div>
+
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">筛选</button>
+    </form>
+
+    <!-- 结果列表 -->
+    <div class="space-y-4 mt-6">
+        {% for room in filtered_rooms %}
+        <div class="border p-4 rounded flex justify-between items-center">
+            <div>
+                <h3 class="font-bold">{{ room.room_name }}</h3>
+                <p>容量: {{ room.capacity }} | 设备: {{ room.equipment }}</p>
+            </div>
+            <a href="{{ url_for('book_room', room_id=room.id,
+                date=request.args.get('date', ''),
+                start_time=request.args.get('start_time', ''),
+                end_time=request.args.get('end_time', ''),
+                participants=request.args.get('participants', ''),
+                equipment=request.args.get('equipment', '')) }}"
+               class="text-blue-600 hover:underline">预约</a>
+        </div>
+        {% else %}
+        <p class="text-gray-500">没有符合条件的会议室😥🤦‍♀️~</p>
+        <div class="text-sm text-gray-600 space-y-2">
+            <p>建议：</p>
+            <p>1. 调整参与人数或设备筛选条件</p>
+            <p>2. 更换预约日期或时间段</p>
+            <p>3. 联系管理员添加更多会议室</p>
+        </div>
+    </div>
+
+    <form method="GET" id="filter-form" class="space-y-4">
+        <button type="button"
+                onclick="document.getElementById('filter-form').reset(); window.location.href = '{{ url_for('reservation') }}';"
+                class="mt-4 bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">
+            清空筛选条件
+        </button>
+    </form>
+    {% endfor %}
+</div>
+{% endblock %}
+
+

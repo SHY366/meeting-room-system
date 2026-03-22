@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}会议室预订系统{% endblock %} | 洁柔工作室</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <script src="{{url_for('static',filename = 'tailwind.js')}}"></script>
+    <script src="{{url_for('static',filename = 'jquery-4.0.0.min.js')}}"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% block head %}
+    {% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">MR</span>
+                </div>
+                <h1 class="text-xl font-bold text-gray-800">洁柔工作室</h1>
+            </div>
+
+            <!-- 桌面端导航菜单 -->
+            <nav class="hidden md:flex space-x-6">
+                <a href="/"
+                   class="text-{{ 'green-600 font-bold' if request.path == '/' else 'gray-600 hover:text-green-600' }} font-medium transition-colors">首页</a>
+                <a href="/reservation"
+                   class="text-{{ 'green-600 font-bold' if request.path == '/reservation' else 'gray-600 hover:text-green-600' }} font-medium transition-colors">会议室预订</a>
+                <a href="/my_reservation"
+                   class="text-{{ 'green-600 font-bold' if request.path == '/my_reservation' else 'gray-600 hover:text-green-600' }} font-medium transition-colors">我的预订</a>
+                <a href="/feedback"
+                   class="text-{{ 'green-600 font-bold' if request.path == '/feedback' else 'gray-600 hover:text-green-600' }} font-medium transition-colors">告诉我们</a>
+            </nav>
+
+            <!-- 移动端导航按钮 -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-700 hover:text-green-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- 用户信息/登录注册 -->
+            {% if user %}
+            <div class="relative group">
+                <button class="flex items-center space-x-2 text-gray-700 hover:text-green-600 font-medium transition-colors focus:outline-none">
+                    <i class="fa-solid fa-circle-user"></i><span>{{ user.username }}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+
+                <!-- 悬浮下拉菜单 -->
+                <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 opacity-0
+                 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200
+                  ease-in-out z-50">
+                    <form method="POST" action="/logout">
+                        <button type="submit"
+                                class="block w-full text-left px-4 py-3 text-sm text-gray-700
+                                 hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i> 退出登录
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- 登录和注册按钮 -->
+            <div class="flex items-center space-x-4">
+                <a href="/login"
+                   class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors">
+                    登录
+                </a>
+                <a href="/register"
+                   class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors">
+                    注册
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<!-- 消息提示框 -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="fixed top-20 right-4 z-50 max-w-sm w-full">
+    {% for category, msg in messages %}
+    <div class="bg-{{ 'green-100 text-green-800' if category == 'success' else 'red-100 text-red-800' }} p-4 rounded-lg shadow-lg mb-2 flex justify-between items-center">
+        <span>{{ msg }}</span>
+        <button onclick="this.parentElement.remove()" class="ml-4 text-gray-500 hover:text-gray-700 transition-colors">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- 主要内容区域 -->
+<main class="container mx-auto px-4 py-8 flex-1">
+    {% block main %}
+    {% endblock %}
+</main>
+
+<!-- 页脚 -->
+<footer class="bg-gray-800 text-white py-6 mt-8">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col sm:flex-row justify-center items-center">
+            <div class="flex flex-wrap justify-center gap-4 text-xs">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">关于我们</a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">联系我们</a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">隐私政策</a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">用户协议</a>
+            </div>
+        </div>
+        <div class="mt-4 text-center text-gray-500 text-xs">
+            © 2026 洁柔工作室 版权所有
+        </div>
+    </div>
+</footer>
+
+<script>
+    $(function() {
+        const $userMenu = $('.relative.group');
+        if ($userMenu.length) {
+            const $menuButton = $userMenu.find('button');
+            const $dropdown = $userMenu.find('.absolute');
+
+            // 点击按钮切换下拉菜单显示/隐藏
+            $menuButton.on('click', function(e) {
+                e.stopPropagation(); // 阻止事件冒泡
+                $dropdown.toggleClass('opacity-0 invisible');
+            });
+
+            // 点击页面外部关闭下拉菜单
+            $(document).on('click', function() {
+                if ($dropdown.length && !$dropdown.hasClass('invisible')) {
+                    $dropdown.addClass('opacity-0 invisible');
+                }
+            });
+        }
+    });
+
+    // 消息提示框3秒后自动关闭
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.fixed.top-20 .bg-green-100, .fixed.top-20 .bg-red-100');
+      alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => alert.remove(), 500);
+      });
+    }, 3000);
+</script>
+</body>
+</html>

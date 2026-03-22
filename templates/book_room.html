@@ -1,0 +1,144 @@
+{%extends 'base.html'%}
+{%block title%}预订{%endblock%}
+
+{% block head %}
+<style>
+    body {
+        font-family: 'Noto Sans SC', sans-serif;
+        background-color: #f8f9fa;
+    }
+    .result-msg {
+        margin-top: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+    }
+    .msg-success {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+    .msg-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .hidden {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<h2 class="text-2xl font-bold mb-4">预约此会议室</h2>
+<form method="POST" action="/book_room/{{ room.id }}" id="reservationForm" class="space-y-4">
+    <input type="hidden" name="room_id" value="{{ room.id }}">
+
+    <div>
+        <label class="block">日期</label>
+        <input type="date" name="date" required
+               class="w-full p-2 border rounded"
+               value="{{ pre_date }}">
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label>开始时间</label>
+            <input type="time" name="start_time" required
+                   class="w-full p-2 border rounded"
+                   value="{{ pre_start }}">
+        </div>
+        <div>
+            <label>结束时间</label>
+            <input type="time" name="end_time" required
+                   class="w-full p-2 border rounded"
+                   value="{{ pre_end }}">
+        </div>
+    </div>
+
+    <div>
+        <label>主题</label>
+        <input type="text" name="title" placeholder="如：部门周会"
+               class="w-full p-2 border rounded" required>
+    </div>
+
+    <div>
+        <label>用途</label>
+        <input type="text" name="purpose" placeholder="如：撰写策划案"
+               class="w-full p-2 border rounded" required>
+    </div>
+
+    <div>
+        <label>参与人数</label>
+        <input type="number" name="participants"
+               value="{{ pre_participants }}"
+               class="w-full p-2 border rounded">
+    </div>
+
+    <div>
+        <label>联系电话</label>
+        <input type="text" name="phone"
+               class="w-full p-2 border rounded" required>
+    </div>
+
+    <div>
+        <label>备注</label>
+        <input type="text" name="note" placeholder="如：无"
+               class="w-full p-2 border rounded" required>
+    </div>
+
+    <div>
+        <label>设备</label>
+        <input type="text" name="equipment_req"
+               value="{{ pre_equipment or '' }}"
+               class="w-full p-2 border rounded">
+    </div>
+
+    <div class="flex items-center gap-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">提交预约</button>
+        <!-- 关键：添加提示框元素 -->
+        <div id="resultMsg" class="result-msg hidden"></div>
+    </div>
+</form>
+
+<script>
+function bindReservationSubmitEvent() {
+    $("#reservationForm").off('submit').on('submit', function(event) {
+        event.preventDefault();
+        let $form = $(this);
+        let $submitBtn = $form.find('button[type="submit"]');
+
+        // 禁用按钮，防止重复提交
+        $submitBtn.prop('disabled', true).text('提交中...');
+
+        // 构建提交数据
+        let formData = new FormData(this);
+
+        // 异步提交
+        $.ajax({
+            url: `/book_room/{{ room.id }}`,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $submitBtn.prop('disabled', false).text('提交预约');
+
+                // 用alert提示结果
+                if (data.result) {
+                    alert(`✅ ${data.message}🎊🎊`);
+                    $form[0].reset(); // 清空表单
+                } else {
+                    alert(`❌ ${data.message || '预约失败，请检查信息后重试'}`);
+                }
+            },
+            error: function () {
+                $submitBtn.prop('disabled', false).text('提交预约');//错误回调
+                alert('❌ 提交失败，请稍后重试');
+            }
+        });
+    });
+}
+
+$(function() {
+    bindReservationSubmitEvent();
+});
+</script>
+{% endblock %}
